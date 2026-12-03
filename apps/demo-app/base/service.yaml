@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-app
+spec:
+  type: ClusterIP
+  selector: {} # filled in by kustomize (labels.includeSelectors)
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

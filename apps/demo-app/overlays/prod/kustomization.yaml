@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+# Updated by demo-app's CI when a release is promoted. Placeholder until then.
+images:
+  - name: app
+    newName: CHANGE-ME.dkr.ecr.us-east-1.amazonaws.com/demo-app
+    newTag: initial
+
+replicas:
+  - name: demo-app
+    count: 3 # one per AZ
+
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: demo-app
+      spec:
+        template:
+          spec:
+            containers:
+              - name: demo-app
+                env:
+                  - name: APP_ENV
+                    value: prod
