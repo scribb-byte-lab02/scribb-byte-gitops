@@ -7,7 +7,7 @@ resources:
 images:
   - name: app
     newName: 706696170087.dkr.ecr.us-east-1.amazonaws.com/demo-app
-    newTag: d23a0b060cc8bbf81c670454664ddc0b92345619
+    newTag: 4d5a1f64eed32fd711ecb79740e05920d5d7c3a4
 replicas:
   - name: demo-app
     count: 2
