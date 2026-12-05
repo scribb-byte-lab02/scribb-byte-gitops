@@ -1,20 +1,16 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
   - ../../base
-
 # Updated by demo-app's CI on every build. The initial values are placeholders,
 # so pods show ImagePullBackOff until CI has pushed a first image.
 images:
   - name: app
-    newName: CHANGE-ME.dkr.ecr.us-east-1.amazonaws.com/demo-app
-    newTag: initial
-
+    newName: 706696170087.dkr.ecr.us-east-1.amazonaws.com/demo-app
+    newTag: d23a0b060cc8bbf81c670454664ddc0b92345619
 replicas:
   - name: demo-app
     count: 2
-
 patches:
   - patch: |-
       apiVersion: apps/v1
