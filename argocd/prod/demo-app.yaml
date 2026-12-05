@@ -1,6 +1,6 @@
 # Tells the Argo CD running in the prod cluster to keep demo-app in sync with the prod overlay.
-# Apply once by hand after installing Argo CD in the prod cluster:
-#   kubectl apply -f argocd/prod/demo-app.yaml
+# Picked up by the "root" Application that Terraform installs with Argo CD,
+# which applies every file in argocd/prod/.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -12,7 +12,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/scribb-byte-lab02/gitops.git
+    repoURL: https://github.com/scribb-byte-lab02/scribb-byte-gitops.git
     targetRevision: main
     path: apps/demo-app/overlays/prod
   destination:

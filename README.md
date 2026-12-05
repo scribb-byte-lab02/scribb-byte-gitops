@@ -49,5 +49,7 @@ kubectl kustomize apps/demo-app/overlays/qa
 ## Prerequisites in each cluster
 
 1. The AWS Load Balancer Controller, which provides the `alb` IngressClass
-2. Argo CD, in the `argocd` namespace
-3. `kubectl apply -f argocd/<env>/demo-app.yaml`, once. After that, everything comes from git.
+2. Argo CD and a "root" Application watching `argocd/<env>/`. Both are installed by
+   `terraform/platform` in the infra repo, so nothing here is applied by hand.
+
+To add an app to an environment, add its Application file to `argocd/<env>/`.
