@@ -8,3 +8,11 @@ prometheus:
     storageSpec:
       emptyDir:
         sizeLimit: 2Gi # over this, Kubernetes evicts the pod: protects the node's 20 GiB disk
+
+grafana:
+  grafana.ini:
+    server:
+      # QA's ALB address (kubectl -n gateway get gateway public). Grafana uses it in links it
+      # hands out, like shared dashboard links. Change it when the ALB is recreated, or to
+      # the real hostname once there is one (Phase 7).
+      domain: k8s-gateway-public-f30e163e9f-1029411975.us-east-1.elb.amazonaws.com

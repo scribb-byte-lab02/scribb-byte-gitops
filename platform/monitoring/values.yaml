@@ -28,3 +28,39 @@ grafana:
     # Created by hand and never committed: see README.md. Without it the chart makes up a
     # new random password every time Argo CD renders it.
     existingSecret: grafana-admin
+
+  # Grafana is published at /grafana/ on the shared ALB (the Gateway in platform/gateway/).
+  # It has to know that prefix to build its links; the host comes from values-<env>.yaml.
+  grafana.ini:
+    server:
+      root_url: "%(protocol)s://%(domain)s/grafana/"
+      serve_from_sub_path: true
+
+  # Attaches Grafana to the shared Gateway. The longer path wins over demo-app's catch-all
+  # route, so /grafana/... comes here and everything else still goes to demo-app.
+  route:
+    main:
+      enabled: true
+      parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: public
+          namespace: gateway
+          sectionName: http
+      matches:
+        - path:
+            type: PathPrefix
+            value: /grafana
+
+  # How the ALB health-checks Grafana: its health endpoint, which needs no login.
+  extraObjects:
+    - apiVersion: gateway.k8s.aws/v1
+      kind: TargetGroupConfiguration
+      metadata:
+        name: grafana
+      spec:
+        targetReference:
+          name: monitoring-grafana # the Service: Argo CD Application name + "-grafana"
+        defaultConfiguration:
+          healthCheckConfig:
+            healthCheckPath: /grafana/api/health

@@ -11,8 +11,9 @@ spec:
       name: public
       namespace: gateway
       sectionName: http
-  # No hostname or path match: demo-app is the only app, so it gets every request.
-  # Once a second app attaches, give each route its own hostname (or path prefix).
+  # No hostname or path match: demo-app gets every request that no more specific route
+  # claims (Grafana takes /grafana, see platform/monitoring/). The next app needs its own
+  # hostname or path prefix.
   rules:
     - backendRefs:
         - name: demo-app # the Service

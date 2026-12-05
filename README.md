@@ -86,16 +86,22 @@ The new route appears on the existing ALB: no new load balancer, no Terraform ch
 ## Monitoring (QA only for now)
 
 Prometheus collects metrics from the nodes, pods and Kubernetes itself. Grafana shows them,
-with dashboards already built in (Dashboards → Kubernetes / Compute Resources / …). Neither
-is on the Gateway: until there's HTTPS, their logins would cross the internet unencrypted.
-Open them through a port-forward instead:
+with dashboards already built in (Dashboards → Kubernetes / Compute Resources / …).
+
+**Grafana** is on the shared ALB at `/grafana/`, user `admin`:
 
 ```sh
-# Grafana → http://localhost:3000, user admin
+kubectl -n gateway get gateway public   # ADDRESS → http://<address>/grafana/
 kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d; echo
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
+```
 
-# Prometheus → http://localhost:9090 (Status → Target health shows what it scrapes)
+Until there's HTTPS (Phase 7), the login crosses the internet unencrypted: keep the
+generated password, and don't reuse it anywhere.
+
+**Prometheus** has no login at all, so it stays off the ALB. Open it through a port-forward:
+
+```sh
+# → http://localhost:9090 (Status → Target health shows what it scrapes)
 kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090
 ```
 
