@@ -12,4 +12,5 @@ labels:
 resources:
   - deployment.yaml
   - service.yaml
-  - ingress.yaml
+  - httproute.yaml
+  - targetgroupconfig.yaml

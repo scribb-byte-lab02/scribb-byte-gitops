@@ -24,3 +24,11 @@ spec:
       selfHeal: true # undo manual kubectl changes
     syncOptions:
       - CreateNamespace=true
+    # HTTPRoute and TargetGroupConfiguration need CRDs from the controller's Application.
+    # If this one syncs first (e.g. on a new cluster), retrying lets it catch up.
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

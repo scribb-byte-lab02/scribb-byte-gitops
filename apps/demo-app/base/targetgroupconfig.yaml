@@ -1,0 +1,12 @@
+# How the ALB health-checks demo-app's pods. (Target type "ip", straight to pod IPs, is the
+# controller's default, set in terraform/platform.)
+apiVersion: gateway.k8s.aws/v1
+kind: TargetGroupConfiguration
+metadata:
+  name: demo-app
+spec:
+  targetReference:
+    name: demo-app # the Service
+  defaultConfiguration:
+    healthCheckConfig:
+      healthCheckPath: /healthz

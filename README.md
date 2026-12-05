@@ -10,17 +10,23 @@ Argo CD watches this repo and makes each cluster match it.
 ## Layout
 
 ```
+platform/gateway/
+├── base/
+│   ├── gatewayclass.yaml   "alb": handled by the AWS Load Balancer Controller
+│   └── gateway.yaml        the one shared Gateway → one internet-facing ALB per cluster
+└── overlays/{qa,prod}/     per-environment Gateway settings (e.g. HTTPS certificate)
 apps/demo-app/
-├── base/                  what demo-app looks like everywhere
-│   ├── deployment.yaml    pods: probes, security settings, spread across AZs
-│   ├── service.yaml       stable in-cluster address for the pods
-│   └── ingress.yaml       → AWS Load Balancer Controller creates an internet-facing ALB
+├── base/                   what demo-app looks like everywhere
+│   ├── deployment.yaml     pods: probes, security settings, spread across AZs
+│   ├── service.yaml        stable in-cluster address for the pods
+│   ├── httproute.yaml      attaches demo-app to the shared Gateway
+│   └── targetgroupconfig.yaml  how the ALB health-checks the pods
 └── overlays/
-    ├── qa/                2 replicas, APP_ENV=qa,   image tag set by CI on every build
-    └── prod/              3 replicas, APP_ENV=prod, image tag set by CI on release
+    ├── qa/                 2 replicas, APP_ENV=qa,   image tag set by CI on every build
+    └── prod/               3 replicas, APP_ENV=prod, image tag set by CI on release
 argocd/
-├── qa/demo-app.yaml       Argo CD Application for the QA cluster  → overlays/qa
-└── prod/demo-app.yaml     Argo CD Application for the prod cluster → overlays/prod
+├── qa/                     Argo CD Applications for the QA cluster:   gateway.yaml, demo-app.yaml
+└── prod/                   Argo CD Applications for the prod cluster: gateway.yaml, demo-app.yaml
 ```
 
 Each cluster runs **its own Argo CD**, which watches only its own overlay. QA and prod
@@ -48,8 +54,17 @@ kubectl kustomize apps/demo-app/overlays/qa
 
 ## Prerequisites in each cluster
 
-1. The AWS Load Balancer Controller, which provides the `alb` IngressClass
-2. Argo CD and a "root" Application watching `argocd/<env>/`. Both are installed by
-   `terraform/platform` in the infra repo, so nothing here is applied by hand.
+`terraform/platform` in the infra repo installs everything this repo needs, so nothing
+here is applied by hand:
 
-To add an app to an environment, add its Application file to `argocd/<env>/`.
+1. Argo CD, and a "root" Application that applies every file in `argocd/<env>/`
+2. The AWS Load Balancer Controller and the Gateway API CRDs (as an Argo CD Application)
+
+## Adding an app
+
+1. Add its manifests under `apps/<app>/`, with an `HTTPRoute` whose `parentRefs` points at
+   the `public` Gateway in the `gateway` namespace. Give it a hostname (or path prefix),
+   since the Gateway is shared.
+2. Add its Application file to `argocd/<env>/`.
+
+The new route appears on the existing ALB: no new load balancer, no Terraform change.

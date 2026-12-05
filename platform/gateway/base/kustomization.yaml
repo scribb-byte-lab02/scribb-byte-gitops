@@ -1,0 +1,11 @@
+# The one public entry point shared by every app in a cluster: a single internet-facing ALB.
+# Apps attach to it with an HTTPRoute in their own namespace (e.g. apps/demo-app/base/httproute.yaml).
+#
+# No `namespace:` here on purpose: the GatewayClass is cluster-wide, and kustomize would
+# stamp a namespace on it. The namespaced objects set theirs explicitly.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - gatewayclass.yaml
+  - gateway.yaml
