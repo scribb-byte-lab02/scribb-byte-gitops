@@ -1,0 +1,30 @@
+# Settings for the kube-prometheus-stack chart in every cluster. Per-environment settings
+# are in values-<env>.yaml, which wins where both set the same thing.
+# Every setting, with its default: helm show values kube-prometheus-stack \
+#   --repo https://prometheus-community.github.io/helm-charts --version <targetRevision>
+
+# AWS runs the control plane, so Prometheus can't reach these parts. Left on, they show as
+# down and their alerts fire forever.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # By default Prometheus only reads ServiceMonitors, PodMonitors, rules etc. that carry
+    # this release's label. Read them all, from every namespace, so an app can ship its own
+    # monitoring next to its manifests.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+
+grafana:
+  admin:
+    # Created by hand and never committed: see README.md. Without it the chart makes up a
+    # new random password every time Argo CD renders it.
+    existingSecret: grafana-admin

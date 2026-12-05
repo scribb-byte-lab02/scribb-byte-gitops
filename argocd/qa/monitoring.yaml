@@ -1,0 +1,46 @@
+# Tells the Argo CD running in the QA cluster to run Prometheus and Grafana (the
+# kube-prometheus-stack chart) with the settings in platform/monitoring/.
+# Picked up by the "root" Application that Terraform installs with Argo CD,
+# which applies every file in argocd/qa/.
+#
+# Grafana won't start until its admin Secret exists: see README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 94.5.0
+      helm:
+        valueFiles:
+          - $values/platform/monitoring/values.yaml
+          - $values/platform/monitoring/values-qa.yaml
+    # Deploys nothing by itself: it only lends this repo's files to the chart above, as $values.
+    - repoURL: https://github.com/scribb-byte-lab02/scribb-byte-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The chart's CRDs are too big for a normal (client-side) apply.
+      - ServerSideApply=true
+    # The chart brings its own CRDs. On a first sync the custom resources can be applied
+    # before the API server has registered them; retrying lets it catch up.
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m

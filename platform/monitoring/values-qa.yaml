@@ -1,0 +1,10 @@
+# QA: no disk. Prometheus keeps its data in a folder on the node (emptyDir), so the history
+# is lost whenever its pod restarts or moves. A real volume (EBS) would need the EBS CSI
+# driver, which is installed with Terraform.
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    retentionSize: 1500MB # Prometheus deletes old data before the folder hits its limit
+    storageSpec:
+      emptyDir:
+        sizeLimit: 2Gi # over this, Kubernetes evicts the pod: protects the node's 20 GiB disk
